@@ -1,0 +1,44 @@
+diff --git a/pear/eval/embodied.py b/pear/eval/embodied.py
+index 4ff276f..73164bf 100644
+--- a/pear/eval/embodied.py
++++ b/pear/eval/embodied.py
+@@ -120,7 +120,7 @@ class EmbodiedEvaluationTrainer(SessionCapMixin, PPOTrainer):
+         fields = ["uid", "rm_scores", "num_turns", "data_source", "extra_fields"]
+         data = tq.kv_batch_get(keys=batch.keys, partition_id=batch.partition_id, select_fields=fields)
+ 
+-        return self.assemble(
++        records = self.assemble(
+             self.global_steps,
+             list(data["uid"]),
+             self.dense(data["rm_scores"], 0).sum(dim=1).tolist(),
+@@ -130,6 +130,30 @@ class EmbodiedEvaluationTrainer(SessionCapMixin, PPOTrainer):
+             inputs,
+             outputs,
+         )
++        # pearflash: the exact token ids (special tokens included) and which response tokens the model generated,
++        # for drafter training; never fails the evaluation
++        try:
++            def get(field):
++                column = tq.kv_batch_get(keys=batch.keys, partition_id=batch.partition_id, select_fields=[field])[field]
++                return list(column.unbind()) if getattr(column, "is_nested", False) else list(column)
++
++            prompts, responses, masks = get("prompts"), get("responses"), get("response_mask")
++            for record, p, r, m in zip(records, prompts, responses, masks, strict=True):
++                p, r, m = torch.as_tensor(p), torch.as_tensor(r), torch.as_tensor(m)
++                # stored padded (prompts on the left, responses on the right): drop the pad tokens at the ends
++                start = int((p != pad).nonzero()[0]) if (p != pad).any() else len(p)
++                end = int((r != pad).nonzero()[-1]) + 1 if (r != pad).any() else 0
++                record["prompt_ids"] = p[start:].tolist()
++                record["response_ids"] = r[:end].tolist()
++                record["response_mask"] = m[:end].tolist()
++        except Exception as e:  # noqa: BLE001
++            import traceback
++
++            message = f"pearflash: token ids not recorded: {e!r}\n{traceback.format_exc()}"
++            print(message, flush=True)
++            with open(os.path.join(self.config.trainer.validation_data_dir, "pearflash_errors.log"), "a") as f:
++                f.write(message)
++        return records
+ 
+     @staticmethod
+     def dense(column: torch.Tensor, padding: int) -> torch.Tensor:

@@ -1,0 +1,59 @@
+# DFlash 2 drafter for Qwen3.8-27B-PEAR on one H200: AutoModel's examples/speculative/dflash/qwen3_8_27b_dflash2.yaml
+# with PEAR as the target, no tensor parallelism (the 27B target fits one H200), whole trajectories, and a fine-tune
+# from an existing drafter (train_drafter.py's init_draft_path) at a lower learning rate than the from-scratch 6e-4.
+
+recipe: TrainDFlash2Recipe
+
+dist_env:
+  backend: nccl
+  timeout_minutes: 60
+
+recipe_args:
+  target_model_name_or_path: /data/oasys/jacobli/models/Qwen3.8-27B-PEAR
+  init_draft_path: /data/oasys/jacobli/models/drafters/Qwen3.8-27B-DFlash2   # Inco's base drafter (what the blog used, 3.2)
+  train_data_path: /data/oasys/jacobli/pearflash-clean/data/train.jsonl
+  val_data_path: /data/oasys/jacobli/pearflash-clean/data/val.jsonl
+  output_dir: /data/oasys/jacobli/pearwork/runs/drafter/default
+  seq_length: 65536                   # longer trajectories are cut here: 120k-token ones run out of memory in training
+  micro_batch_size: 1
+  grad_accumulation_steps: 4
+  num_workers: 0
+  num_epochs: 2
+
+  # --- the published drafter's shape (incoai/Qwen3.8-27B-DFlash2 config.json) ---
+  draft_num_hidden_layers: 5
+  block_size: 8
+  num_anchors: 512                    # blocks per trajectory per step: the target's forward over ~94k tokens is the
+  #                                   # cost of a step, so more blocks per forward
+  loss_decay_gamma: 4.0
+  mask_token_id: 248070
+  target_layer_ids: [5, 19, 33, 47, 61]
+  attention_backend: flex_attention
+  draft_sliding_window: 2048
+  draft_num_attention_heads: 32
+  draft_num_key_value_heads: 8
+  draft_head_dim: 128
+  conv_kernel_size: 2
+  conv_group_size: 16
+  selector_rank: 256
+  selector_top_k: 16
+  selector_loss_weight: 1.0
+
+  trust_remote_code: false
+  shuffle_seed: 42
+  log_every_steps: 5
+  ckpt_every_steps: 10               # optimizer steps: a crash still leaves a drafter
+  max_grad_norm: 1.0
+
+optimizer:
+  lr: 1.0e-4
+  betas: [0.9, 0.95]
+  weight_decay: 0.0
+  warmup_ratio: 0.04
+  min_lr_ratio: 0.1
+
+checkpoint:
+  enabled: true
+  checkpoint_dir: /data/oasys/jacobli/pearwork/runs/drafter/default/checkpoints
+  model_save_format: safetensors
+  save_consolidated: true
