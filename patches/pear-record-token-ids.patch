@@ -1,3 +1,32 @@
+diff --git a/pear/agent_loop/agent_loop.py b/pear/agent_loop/agent_loop.py
+index eef623b..df1215c 100644
+--- a/pear/agent_loop/agent_loop.py
++++ b/pear/agent_loop/agent_loop.py
+@@ -77,6 +77,24 @@ class PearAgentLoop(ToolAgentLoop):
+         # JSON); written only now: verl takes an empty extra_fields as the mark of the first generation
+         output.extra_fields["episode"] = self.episode.record()
+ 
++        # pearflash: save exact episode images losslessly for multimodal drafter distillation
++        if os.environ.get("PEARFLASH_SAVE_IMAGES", "1") != "0" and output.multi_modal_data:
++            images = output.multi_modal_data.get("images") or []
++            if images:
++                try:
++                    run_dir = os.path.dirname(os.environ.get("PEAR_LOG_DIR", "")) or "."
++                    ep_id = str(self.episode.uid)
++                    img_dir = os.path.join(run_dir, "images", ep_id)
++                    os.makedirs(img_dir, exist_ok=True)
++                    rel_paths = []
++                    for idx, img in enumerate(images):
++                        rel = os.path.join("images", ep_id, f"{idx:04d}.png")
++                        img.save(os.path.join(run_dir, rel))
++                        rel_paths.append(rel)
++                    output.extra_fields["image_paths"] = rel_paths
++                except Exception as exc:  # noqa: BLE001
++                    logger.warning("pearflash: failed to save images: %r", exc)
++
+         # uid is the prompt's id, shared by the n trajectories of a group; global_steps is the training step (both from
+         # verl's batch)
+         record = {
 diff --git a/pear/eval/embodied.py b/pear/eval/embodied.py
 index 4ff276f..73164bf 100644
 --- a/pear/eval/embodied.py
