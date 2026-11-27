@@ -314,6 +314,8 @@ class MultimodalHFDFlashTargetModel(HFDFlashTargetModel):
             extra_kwargs["pixel_values"] = pixel_values.to(device=input_ids.device, dtype=param_dtype)
         if image_grid_thw is not None:
             extra_kwargs["image_grid_thw"] = image_grid_thw.to(device=input_ids.device, dtype=torch.long)
+            # Qwen3.5 M-RoPE requires mm_token_type_ids (0=text, 1=image, 2=video).
+            extra_kwargs["mm_token_type_ids"] = (input_ids == IMAGE_PAD_TOKEN_ID).to(dtype=torch.int32)
 
         order = list(self.target_layer_ids)
         try:
