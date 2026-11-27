@@ -43,10 +43,25 @@ source scripts/env.sh
 EPISODES=episodes/collect.json RUN=$WORK_DIR/runs/collect1 bash scripts/collect.sh
 ```
 
-### 3. Drafter Distillation
+### 3. Drafter Distillation (Multimodal, 1–4× H200)
 ```bash
-source scripts/env.sh
-PYTHONPATH=$AUTOMODEL_ROOT $AUTOMODEL_PY train_drafter.py --config configs/dflash2_pear.yaml
+# Convert collected runs (strictly asserts 1:1 image <-> <|image_pad|> alignment):
+python3 convert.py $WORK_DIR/runs/gso_t0_14 $WORK_DIR/runs/gso_t15_29 --out data/ --val-trials 45,46
+
+# Rung 1: Multimodal Hard CE (1x H200 or NPROC=4 DDP):
+RUN_NAME=gso_ce bash scripts/train.sh
+
+# Rung 2: D-PACE confidence-weighted block loss:
+RUN_NAME=gso_dpace bash scripts/train.sh --recipe_args.loss_type=dpace
+
+# Rung 3: Soft-target KL (T=1.0, top_p=0.95) or Expected Accepted Length (EAL):
+RUN_NAME=gso_kl  bash scripts/train.sh --recipe_args.loss_type=dpace --recipe_args.distill_loss=kl
+RUN_NAME=gso_eal bash scripts/train.sh --recipe_args.loss_type=dpace --recipe_args.distill_loss=eal
+```
+
+### 4. Verify Pipeline Before Launching Big Runs
+```bash
+PYTHONPATH=/data/oasys/jacobli/Automodel /data/oasys/jacobli/pearwork/envs/automodel/bin/python tests/test_pipeline.py
 ```
 
 ## Roadmap
