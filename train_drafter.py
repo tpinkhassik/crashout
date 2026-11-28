@@ -340,19 +340,33 @@ class MultimodalHFDFlashTargetModel(HFDFlashTargetModel):
         )
 
 
-def _apply_temperature_top_p(logits: torch.Tensor, temperature: float = 1.0, top_p: float = 1.0) -> torch.Tensor:
-    """Convert logits [..., V] to probabilities after optional temperature and top-p nucleus filtering."""
-    scaled = logits.float() / max(temperature, 1e-6)
-    probs = F.softmax(scaled, dim=-1)
-    if top_p < 1.0:
+def _apply_temperature_top_p(
+    logits: torch.Tensor, temperature: float = 1.0, top_p: float = 1.0, chunk_size: int = 128
+) -> torch.Tensor:
+    """Convert logits [..., V] to probabilities after optional temperature and top-p nucleus filtering.
+
+    Processes along the flattened leading dimension in chunks to avoid allocating a multi-GB full-vocab
+    sort index tensor when num_anchors is large (e.g. 1024+).
+    """
+    orig_shape = logits.shape
+    v = orig_shape[-1]
+    flat = logits.reshape(-1, v)
+    inv_t = 1.0 / max(temperature, 1e-6)
+    if top_p >= 1.0:
+        return F.softmax(flat.float() * inv_t, dim=-1).view(orig_shape)
+
+    out = torch.empty_like(flat, dtype=logits.dtype)
+    for start in range(0, flat.size(0), chunk_size):
+        chunk = flat[start : start + chunk_size].float() * inv_t
+        probs = F.softmax(chunk, dim=-1)
         sorted_probs, sorted_idx = torch.sort(probs, dim=-1, descending=True)
         cum_probs = torch.cumsum(sorted_probs, dim=-1)
-        # Keep the first token that crosses top_p as well (standard nucleus sampling).
         remove = (cum_probs - sorted_probs) > top_p
         sorted_probs = sorted_probs.masked_fill(remove, 0.0)
         sorted_probs = sorted_probs / sorted_probs.sum(dim=-1, keepdim=True).clamp_min(1e-12)
-        probs = torch.zeros_like(probs).scatter(-1, sorted_idx, sorted_probs)
-    return probs
+        filtered = torch.zeros_like(probs).scatter(-1, sorted_idx, sorted_probs)
+        out[start : start + chunk_size] = filtered.to(logits.dtype)
+    return out.view(orig_shape)
 
 
 class PearDFlash2TrainerModule(DFlash2TrainerModule):
