@@ -39,7 +39,7 @@ mkdir -p "$DATA_DIR"
 cd "$REPO"
 
 echo "=== STEP 1: Convert collected multimodal shards ($COLLECT_DIR) ==="
-python3 convert.py "$COLLECT_DIR"/gso_t* --out "$DATA_DIR" --val-trials "$VAL_TRIALS" | tee "$DATA_DIR/summary.json"
+python3 convert.py "$COLLECT_DIR"/gso_t*/ --out "$DATA_DIR" --val-trials "$VAL_TRIALS" | tee "$DATA_DIR/summary.json"
 
 launch_rung() {
   local idx=$1 name=$2 port=$3
