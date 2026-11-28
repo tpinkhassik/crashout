@@ -6,7 +6,7 @@
 #SBATCH --gres=gpu:h200:1
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=192G
-#SBATCH --time=06:00:00
+#SBATCH --time=08:00:00
 #SBATCH --output=/data/oasys/jacobli/server-logs/%x-%j.out
 
 # Single-GPU multimodal DFlash 2 training job.
@@ -21,6 +21,7 @@ DATA_DIR=${DATA_DIR:?set DATA_DIR containing train.jsonl and val.jsonl}
 LOSS_TYPE=${LOSS_TYPE:-dflash}
 DISTILL_LOSS=${DISTILL_LOSS:-ce}
 DISTILL_ALPHA=${DISTILL_ALPHA:-0.5}
+NUM_ANCHORS=${NUM_ANCHORS:-512}
 EPOCHS=${EPOCHS:-4}
 LR=${LR:-3.0e-4}
 
@@ -29,7 +30,7 @@ mkdir -p "$OUT"
 export MASTER_PORT=$((29500 + (${SLURM_JOB_ID:-0} % 1000)))
 cd "$REPO"
 
-echo "[$(date +%T)] Starting $RUN_NAME on GPU=$CUDA_VISIBLE_DEVICES MASTER_PORT=$MASTER_PORT (loss_type=$LOSS_TYPE distill_loss=$DISTILL_LOSS)"
+echo "[$(date +%T)] Starting $RUN_NAME on GPU=$CUDA_VISIBLE_DEVICES MASTER_PORT=$MASTER_PORT (loss_type=$LOSS_TYPE distill_loss=$DISTILL_LOSS anchors=$NUM_ANCHORS epochs=$EPOCHS lr=$LR)"
 "$AUTOMODEL_PY" "$REPO/train_drafter.py" \
   --config "$REPO/configs/dflash2_pear.yaml" \
   --recipe_args.train_data_path="$DATA_DIR/train.jsonl" \
@@ -37,6 +38,7 @@ echo "[$(date +%T)] Starting $RUN_NAME on GPU=$CUDA_VISIBLE_DEVICES MASTER_PORT=
   --recipe_args.output_dir="$OUT" \
   --checkpoint.checkpoint_dir="$OUT/checkpoints" \
   --recipe_args.num_epochs="$EPOCHS" \
+  --recipe_args.num_anchors="$NUM_ANCHORS" \
   --optimizer.lr="$LR" \
   --recipe_args.loss_type="$LOSS_TYPE" \
   --recipe_args.distill_loss="$DISTILL_LOSS" \
