@@ -182,7 +182,7 @@ ax1.set_xscale("log")
 ax1.set_xlim(2.5, 650)
 broken_axis(ax1, 5.05, 6.48, [5.2, 5.4, 5.6, 5.8, 6.0, 6.2, 6.4])
 ax1.set_xlabel("Training compute (M supervised draft tokens)")
-ax1.set_ylabel("Validation loss (GSO t14, lower = better)")
+ax1.set_ylabel("Validation loss (GSO t14)")
 ax1.legend(loc="upper right", bbox_to_anchor=(1.01, 1.01))
 
 ax1.annotate(f"{vl_2542[-2]:.2f}", xy=(c_2542[-2], vl_2542[-2]), xytext=(62, 5.33),
