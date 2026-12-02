@@ -193,7 +193,7 @@ ax1.annotate(f"~{vl_full_mid[-1]:.2f}", xy=(c_full[-1], vl_full_mid[-1]), xytext
              arrowprops=dict(arrowstyle="->", color=PURPLE[0], lw=1.1))
 
 # Panel (b): Validation Acceptance Length Upper Envelope
-style(ax2, "(b) Acceptance Length & Full-Data Projection")
+style(ax2, "(b) Offline Acceptance Length & Projection")
 ax2.axhline(AL0, color=MUTE, linestyle=":", linewidth=1.3, zorder=2)
 ax2.text(3.0, AL0 + 0.025, f"Base ({AL0:.2f})", color=MUTE, fontsize=8.8, va="bottom", ha="left")
 
