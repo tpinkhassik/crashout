@@ -50,7 +50,8 @@ def broken_axis(ax, lo, hi, ticks):
             markersize=9, markeredgewidth=1.2, color=INK, transform=on_spine, clip_on=False, zorder=6)
 
 
-L10_VALS = [3.245, 3.940, 3.788]
+# Consistent token-weighted live acceptance length: 1 + 7 * sum(accepted) / sum(drafted)
+L10_VALS = [3.245, 3.733, 3.788]
 LABELS = ["Base", "PEARFlash", "PEAR-DFlash2"]
 COLORS = [GREY[1], GREEN[1], BLUE[1]]
 
@@ -62,7 +63,7 @@ w = 0.52
 
 style(ax, "Out-of-Distribution Held-Out (Live LIBERO-10)")
 rects = ax.bar(x, L10_VALS, width=w, color=COLORS, edgecolor=INK, linewidth=1.2)
-broken_axis(ax, 2.75, 4.26, [3.0, 3.25, 3.5, 3.75, 4.0])
+broken_axis(ax, 2.75, 4.12, [3.0, 3.25, 3.5, 3.75, 4.0])
 ax.set_xticks(x, LABELS)
 ax.set_ylabel("Live mean acceptance length")
 
