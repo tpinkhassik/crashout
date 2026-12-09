@@ -22,18 +22,23 @@ def parse_run(run_dir: str) -> dict:
         accept_lens = [float(x) for x in re.findall(r"Mean acceptance length:\s*([0-9.]+)", text)]
         accept_rates = [float(x) for x in re.findall(r"Draft acceptance rate:\s*([0-9.]+)%", text)]
         accepted_toks = [int(x) for x in re.findall(r"Accepted:\s*(\d+)\s*tokens", text)]
-        drafted_toks = [int(x) for x in re.findall(r"Total drafted:\s*(\d+)\s*tokens", text)]
+        drafted_toks = [int(x) for x in re.findall(r"(?:Total drafted|Drafted):\s*(\d+)\s*tokens", text)]
         gen_tps = [float(x) for x in re.findall(r"Avg generation throughput:\s*([0-9.]+)\s*tokens/s", text)]
         gen_tps_nz = [x for x in gen_tps if x > 0]
         if accept_lens:
             out["mean_accept_len_last"] = accept_lens[-1]
-            out["mean_accept_len_avg"] = sum(accept_lens) / len(accept_lens)
+            out["mean_accept_len_unweighted_interval_avg"] = sum(accept_lens) / len(accept_lens)
             out["spec_log_count"] = len(accept_lens)
         if accept_rates:
             out["draft_accept_rate_pct_last"] = accept_rates[-1]
-        if accepted_toks and drafted_toks:
-            out["accepted_tokens_sum"] = sum(accepted_toks)
-            out["drafted_tokens_sum"] = sum(drafted_toks)
+        if accepted_toks and drafted_toks and sum(drafted_toks) > 0:
+            acc_sum = sum(accepted_toks)
+            drf_sum = sum(drafted_toks)
+            out["accepted_tokens_sum"] = acc_sum
+            out["drafted_tokens_sum"] = drf_sum
+            out["token_weighted_draft_accept_rate"] = acc_sum / drf_sum
+            # num_speculative_tokens = 7 -> mean accepted tokens per step = 1 + 7 * (accepted / drafted)
+            out["token_weighted_accept_len"] = 1.0 + 7.0 * (acc_sum / drf_sum)
         if gen_tps_nz:
             out["gen_tok_s_avg"] = sum(gen_tps_nz) / len(gen_tps_nz)
             out["gen_tok_s_max"] = max(gen_tps_nz)
