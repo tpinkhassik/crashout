@@ -1,0 +1,409 @@
+{
+  "benchmark": "Out-of-Distribution Held-Out Live Serving (LIBERO-10, trial_id=0, task_id=0..9)",
+  "serving_config": {
+    "engine": "vLLM 0.28.0 (V2 model runner)",
+    "target_model": "mit-han-lab/Qwen3.8-27B-PEAR",
+    "method": "dflash",
+    "num_speculative_tokens": 7,
+    "draft_sample_method": "probabilistic",
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "sessions_per_replica": 1,
+    "gpu": "1x NVIDIA H200",
+    "metric_formula": "1 + 7 * sum(accepted_tokens) / sum(drafted_tokens)"
+  },
+  "models": {
+    "inco_base": {
+      "label": "Inco Base (incoai/Qwen3.8-27B-DFlash2)",
+      "run_dir": "l10_inco_base_job3242060",
+      "spec_log_intervals": 898,
+      "accepted_tokens_sum": 731651,
+      "drafted_tokens_sum": 2280985,
+      "speculative_steps": 325855,
+      "token_weighted_draft_accept_rate": 0.320761,
+      "token_weighted_accept_len": 3.245327,
+      "gain_vs_inco_base_pct": 0.0,
+      "per_position_accept_rate": [
+        0.766124,
+        0.540815,
+        0.367345,
+        0.243605,
+        0.158971,
+        0.102578,
+        0.065863
+      ],
+      "gen_tok_s_avg": 117.76,
+      "gen_tok_s_max": 210.2,
+      "episodes": 10,
+      "successes": 5,
+      "total_turns": 598,
+      "episode_gen_tokens_sum": 1057502,
+      "per_task": [
+        {
+          "task_id": 0,
+          "trial_id": 0,
+          "score": 1.0,
+          "num_turns": 48,
+          "gen_tokens": 33834
+        },
+        {
+          "task_id": 1,
+          "trial_id": 0,
+          "score": 1.0,
+          "num_turns": 36,
+          "gen_tokens": 16268
+        },
+        {
+          "task_id": 2,
+          "trial_id": 0,
+          "score": 1.0,
+          "num_turns": 46,
+          "gen_tokens": 67206
+        },
+        {
+          "task_id": 3,
+          "trial_id": 0,
+          "score": 0.0,
+          "num_turns": 46,
+          "gen_tokens": 242368
+        },
+        {
+          "task_id": 4,
+          "trial_id": 0,
+          "score": 1.0,
+          "num_turns": 44,
+          "gen_tokens": 43143
+        },
+        {
+          "task_id": 5,
+          "trial_id": 0,
+          "score": 0.0,
+          "num_turns": 70,
+          "gen_tokens": 97358
+        },
+        {
+          "task_id": 6,
+          "trial_id": 0,
+          "score": 0.0,
+          "num_turns": 94,
+          "gen_tokens": 136052
+        },
+        {
+          "task_id": 7,
+          "trial_id": 0,
+          "score": 1.0,
+          "num_turns": 52,
+          "gen_tokens": 34172
+        },
+        {
+          "task_id": 8,
+          "trial_id": 0,
+          "score": 0.0,
+          "num_turns": 82,
+          "gen_tokens": 231194
+        },
+        {
+          "task_id": 9,
+          "trial_id": 0,
+          "score": 0.0,
+          "num_turns": 80,
+          "gen_tokens": 155907
+        }
+      ]
+    },
+    "pearflash_n2542_ep7": {
+      "label": "PEARFlash (N=2,542, 7 epochs, D-PACE + EAL)",
+      "run_dir": "l10_big2542_ep7_job3291895",
+      "spec_log_intervals": 511,
+      "accepted_tokens_sum": 478845,
+      "drafted_tokens_sum": 1226603,
+      "speculative_steps": 175229,
+      "token_weighted_draft_accept_rate": 0.390383,
+      "token_weighted_accept_len": 3.732681,
+      "gain_vs_inco_base_pct": 15.02,
+      "per_position_accept_rate": [
+        0.808958,
+        0.619132,
+        0.457468,
+        0.329345,
+        0.235034,
+        0.166906,
+        0.115801
+      ],
+      "gen_tok_s_avg": 128.0,
+      "gen_tok_s_max": 301.6,
+      "episodes": 10,
+      "successes": 8,
+      "total_turns": 454,
+      "episode_gen_tokens_sum": 654105,
+      "per_task": [
+        {
+          "task_id": 0,
+          "trial_id": 0,
+          "score": 1.0,
+          "num_turns": 46,
+          "gen_tokens": 39638
+        },
+        {
+          "task_id": 1,
+          "trial_id": 0,
+          "score": 1.0,
+          "num_turns": 36,
+          "gen_tokens": 20367
+        },
+        {
+          "task_id": 2,
+          "trial_id": 0,
+          "score": 1.0,
+          "num_turns": 56,
+          "gen_tokens": 59611
+        },
+        {
+          "task_id": 3,
+          "trial_id": 0,
+          "score": 1.0,
+          "num_turns": 60,
+          "gen_tokens": 140685
+        },
+        {
+          "task_id": 4,
+          "trial_id": 0,
+          "score": 1.0,
+          "num_turns": 38,
+          "gen_tokens": 27581
+        },
+        {
+          "task_id": 5,
+          "trial_id": 0,
+          "score": 1.0,
+          "num_turns": 42,
+          "gen_tokens": 89373
+        },
+        {
+          "task_id": 6,
+          "trial_id": 0,
+          "score": 1.0,
+          "num_turns": 40,
+          "gen_tokens": 38744
+        },
+        {
+          "task_id": 7,
+          "trial_id": 0,
+          "score": 1.0,
+          "num_turns": 38,
+          "gen_tokens": 13473
+        },
+        {
+          "task_id": 8,
+          "trial_id": 0,
+          "score": 0.0,
+          "num_turns": 66,
+          "gen_tokens": 102535
+        },
+        {
+          "task_id": 9,
+          "trial_id": 0,
+          "score": 0.0,
+          "num_turns": 32,
+          "gen_tokens": 122098
+        }
+      ]
+    },
+    "mit_pear_dflash2": {
+      "label": "MIT PEAR-DFlash2 (mit-han-lab/Qwen3.8-27B-PEAR-DFlash2)",
+      "run_dir": "l10_mit_pear_job3242061",
+      "spec_log_intervals": 778,
+      "accepted_tokens_sum": 716145,
+      "drafted_tokens_sum": 1798391,
+      "speculative_steps": 256913,
+      "token_weighted_draft_accept_rate": 0.398214,
+      "token_weighted_accept_len": 3.7875,
+      "gain_vs_inco_base_pct": 16.71,
+      "per_position_accept_rate": [
+        0.819429,
+        0.631924,
+        0.468889,
+        0.339129,
+        0.240946,
+        0.16951,
+        0.117696
+      ],
+      "gen_tok_s_avg": 125.08,
+      "gen_tok_s_max": 258.1,
+      "episodes": 10,
+      "successes": 6,
+      "total_turns": 664,
+      "episode_gen_tokens_sum": 973104,
+      "per_task": [
+        {
+          "task_id": 0,
+          "trial_id": 0,
+          "score": 1.0,
+          "num_turns": 38,
+          "gen_tokens": 28449
+        },
+        {
+          "task_id": 1,
+          "trial_id": 0,
+          "score": 1.0,
+          "num_turns": 40,
+          "gen_tokens": 13177
+        },
+        {
+          "task_id": 2,
+          "trial_id": 0,
+          "score": 0.0,
+          "num_turns": 88,
+          "gen_tokens": 145313
+        },
+        {
+          "task_id": 3,
+          "trial_id": 0,
+          "score": 0.0,
+          "num_turns": 102,
+          "gen_tokens": 225022
+        },
+        {
+          "task_id": 4,
+          "trial_id": 0,
+          "score": 1.0,
+          "num_turns": 38,
+          "gen_tokens": 24552
+        },
+        {
+          "task_id": 5,
+          "trial_id": 0,
+          "score": 1.0,
+          "num_turns": 92,
+          "gen_tokens": 188119
+        },
+        {
+          "task_id": 6,
+          "trial_id": 0,
+          "score": 1.0,
+          "num_turns": 40,
+          "gen_tokens": 22764
+        },
+        {
+          "task_id": 7,
+          "trial_id": 0,
+          "score": 1.0,
+          "num_turns": 52,
+          "gen_tokens": 20211
+        },
+        {
+          "task_id": 8,
+          "trial_id": 0,
+          "score": 0.0,
+          "num_turns": 78,
+          "gen_tokens": 138710
+        },
+        {
+          "task_id": 9,
+          "trial_id": 0,
+          "score": 0.0,
+          "num_turns": 96,
+          "gen_tokens": 166787
+        }
+      ]
+    },
+    "pearflash_n5820_ep7": {
+      "label": "PEARFlash (N=5,820, 7 epochs, D-PACE + EAL)",
+      "run_dir": "l10_full5820_ep7_job3365736",
+      "spec_log_intervals": 901,
+      "accepted_tokens_sum": 866410,
+      "drafted_tokens_sum": 2153984,
+      "speculative_steps": 307712,
+      "token_weighted_draft_accept_rate": 0.402236,
+      "token_weighted_accept_len": 3.815652,
+      "gain_vs_inco_base_pct": 17.57,
+      "per_position_accept_rate": [
+        0.820402,
+        0.635189,
+        0.475287,
+        0.34551,
+        0.246524,
+        0.173254,
+        0.119492
+      ],
+      "gen_tok_s_avg": 130.17,
+      "gen_tok_s_max": 241.0,
+      "episodes": 10,
+      "successes": 5,
+      "total_turns": 690,
+      "episode_gen_tokens_sum": 1174164,
+      "per_task": [
+        {
+          "task_id": 0,
+          "trial_id": 0,
+          "score": 1.0,
+          "num_turns": 46,
+          "gen_tokens": 25657
+        },
+        {
+          "task_id": 1,
+          "trial_id": 0,
+          "score": 1.0,
+          "num_turns": 40,
+          "gen_tokens": 13687
+        },
+        {
+          "task_id": 2,
+          "trial_id": 0,
+          "score": 1.0,
+          "num_turns": 62,
+          "gen_tokens": 135044
+        },
+        {
+          "task_id": 3,
+          "trial_id": 0,
+          "score": 0.0,
+          "num_turns": 104,
+          "gen_tokens": 224412
+        },
+        {
+          "task_id": 4,
+          "trial_id": 0,
+          "score": 1.0,
+          "num_turns": 46,
+          "gen_tokens": 23705
+        },
+        {
+          "task_id": 5,
+          "trial_id": 0,
+          "score": 0.0,
+          "num_turns": 94,
+          "gen_tokens": 220716
+        },
+        {
+          "task_id": 6,
+          "trial_id": 0,
+          "score": 0.0,
+          "num_turns": 94,
+          "gen_tokens": 110816
+        },
+        {
+          "task_id": 7,
+          "trial_id": 0,
+          "score": 1.0,
+          "num_turns": 90,
+          "gen_tokens": 74101
+        },
+        {
+          "task_id": 8,
+          "trial_id": 0,
+          "score": 0.0,
+          "num_turns": 70,
+          "gen_tokens": 103041
+        },
+        {
+          "task_id": 9,
+          "trial_id": 0,
+          "score": 0.0,
+          "num_turns": 44,
+          "gen_tokens": 242985
+        }
+      ]
+    }
+  }
+}

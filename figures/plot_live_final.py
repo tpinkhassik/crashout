@@ -51,7 +51,7 @@ def broken_axis(ax, lo, hi, ticks):
 
 
 # Consistent token-weighted live acceptance length: 1 + 7 * sum(accepted) / sum(drafted)
-L10_VALS = [3.245, 3.733, 3.788]
+L10_VALS = [3.245, 3.816, 3.788]
 LABELS = ["Base", "PEARFlash", "PEAR-DFlash2"]
 COLORS = [GREY[1], GREEN[1], BLUE[1]]
 

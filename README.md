@@ -14,6 +14,17 @@ Measured on real multimodal LIBERO episodes (`SESSIONS_PER_REPLICA=1`, `method=d
 
 > **Key finding:** Training DFlash 2 on text-only (vision-blind) hidden states scored `+9.4%` on an offline text-only proxy, but **regressed by −7.1%** in real multimodal serving. Conditioning PEAR on real camera frames during hidden-state extraction is mandatory.
 
+## Out-of-Distribution Held-Out Live Serving Results (`LIBERO-10`)
+
+Evaluated on all 10 unseen OOD `libero_10` tasks (`trial_id=0`, `task_id=0..9`, zero `libero_10` episodes in training or validation; full breakdown in `results/ood_libero10_live.json`). Acceptance length is strictly token-weighted across the entire run (`1 + 7 * sum(accepted) / sum(drafted)`):
+
+| Drafter | Accepted / Drafted Tokens | Token-Weighted Accept Length | vs. Inco Base | Pos 0 → Pos 6 Accept Rate | Avg `tok/s` |
+| --- | ---: | ---: | ---: | --- | ---: |
+| `Inco base` (`incoai/Qwen3.8-27B-DFlash2`) | `731,651 / 2,280,985` | **3.245** | — | 76.6% → 54.1% → 36.7% → 24.4% → 15.9% → 10.3% → 6.6% | 117.8 |
+| `PEARFlash` (`N = 2,542`, 7 ep, D-PACE + EAL) | `478,845 / 1,226,603` | **3.733** | **+15.0%** | 80.9% → 61.9% → 45.7% → 32.9% → 23.5% → 16.7% → 11.6% | 128.0 |
+| `MIT PEAR-DFlash2` *(official reference)* | `716,145 / 1,798,391` | **3.788** | **+16.7%** | 81.9% → 63.2% → 46.9% → 33.9% → 24.1% → 17.0% → 11.8% | 125.1 |
+| **`PEARFlash` (`N = 5,820`, 7 ep, D-PACE + EAL)** | **`866,410 / 2,153,984`** | **3.816** | **+17.6%** | **82.0% → 63.5% → 47.5% → 34.6% → 24.7% → 17.3% → 11.9%** | **130.2** |
+
 ## Repository Layout
 
 - `scripts/env.sh` — Environment and model paths (defaults to `CUDA_VISIBLE_DEVICES=0`).
